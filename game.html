@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Race Car Game</title>
+<style>
+  body {
+    margin: 0;
+    overflow: hidden;
+    background: #222;
+    font-family: Arial, sans-serif;
+  }
+
+  #game {
+    position: relative;
+    width: 300px;
+    height: 500px;
+    margin: 20px auto;
+    background: #555;
+    overflow: hidden;
+    border: 5px solid white;
+  }
+
+  .lane-line {
+    position: absolute;
+    width: 10px;
+    height: 100px;
+    background: white;
+    left: 145px;
+    animation: moveLines 1s linear infinite;
+  }
+
+  @keyframes moveLines {
+    from { top: -100px; }
+    to { top: 500px; }
+  }
+
+  #player {
+    position: absolute;
+    width: 50px;
+    height: 80px;
+    background: red;
+    bottom: 20px;
+    left: 125px;
+    border-radius: 10px;
+  }
+
+  .enemy {
+    position: absolute;
+    width: 50px;
+    height: 80px;
+    background: black;
+    top: -100px;
+    border-radius: 10px;
+  }
+
+  #score {
+    text-align: center;
+    color: white;
+    font-size: 20px;
+  }
+</style>
+</head>
+<body>
+
+<div id="score">Score: 0</div>
+<div id="game">
+  <div id="player"></div>
+</div>
+
+<script>
+const game = document.getElementById("game");
+const player = document.getElementById("player");
+const scoreDisplay = document.getElementById("score");
+
+let playerX = 125;
+let speed = 3;
+let score = 0;
+let enemies = [];
+
+document.addEventListener("keydown", movePlayer);
+
+function movePlayer(e) {
+  if (e.key === "ArrowLeft" && playerX > 25) {
+    playerX -= 100;
+  }
+  if (e.key === "ArrowRight" && playerX < 225) {
+    playerX += 100;
+  }
+  player.style.left = playerX + "px";
+}
+
+function createEnemy() {
+  const enemy = document.createElement("div");
+  enemy.classList.add("enemy");
+
+  let positions = [25, 125, 225];
+  enemy.style.left = positions[Math.floor(Math.random() * 3)] + "px";
+
+  game.appendChild(enemy);
+  enemies.push(enemy);
+}
+
+function moveEnemies() {
+  enemies.forEach((enemy, index) => {
+    let top = parseInt(enemy.style.top || "-100");
+    enemy.style.top = top + speed + "px";
+
+    if (top > 500) {
+      enemy.remove();
+      enemies.splice(index, 1);
+      score++;
+      scoreDisplay.innerText = "Score: " + score;
+    }
+
+    // collision detection
+    if (
+      top > 400 &&
+      enemy.offsetLeft === playerX
+    ) {
+      alert("Game Over! Score: " + score);
+      location.reload();
+    }
+  });
+}
+
+setInterval(() => {
+  createEnemy();
+}, 1000);
+
+function gameLoop() {
+  moveEnemies();
+  requestAnimationFrame(gameLoop);
+}
+
+gameLoop();
+</script>
+
+</body>
+</html>
